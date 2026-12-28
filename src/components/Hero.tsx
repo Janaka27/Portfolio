@@ -133,7 +133,7 @@ export function Hero({ onOpenResume }: HeroProps) {
             {/* Floating Experience Badge 1 */}
             <motion.div
               whileHover={{ scale: 1.06 }}
-              className="absolute -top-6 -right-4 sm:-right-6 z-20 bg-[#1E1E24] dark:bg-neutral-900 text-white p-4 rounded-2xl shadow-2xl border border-neutral-700/80 dark:border-neutral-700 flex items-center gap-3.5 transition-all duration-300 animate-float-badge-1"
+              className="absolute -top-6 -right-4 sm:-right-6 z-20 bg-[#1E1E24] dark:bg-neutral-900 text-white p-4 rounded-2xl shadow-xl border border-neutral-700/80 dark:border-neutral-700 flex items-center gap-3.5 transition-colors duration-200"
             >
               <div className="w-10 h-10 rounded-xl bg-[#FF5500] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#FF5500]/30">
                 <Star className="w-5 h-5 fill-white" />
@@ -147,7 +147,7 @@ export function Hero({ onOpenResume }: HeroProps) {
             {/* Floating Experience Badge 2 */}
             <motion.div
               whileHover={{ scale: 1.06 }}
-              className="absolute -bottom-6 -left-4 sm:-left-6 z-20 bg-[#1E1E24] dark:bg-neutral-900 text-white p-4 rounded-2xl shadow-2xl border border-neutral-700/80 dark:border-neutral-700 flex items-center gap-3.5 transition-all duration-300 animate-float-badge-2"
+              className="absolute -bottom-6 -left-4 sm:-left-6 z-20 bg-[#1E1E24] dark:bg-neutral-900 text-white p-4 rounded-2xl shadow-xl border border-neutral-700/80 dark:border-neutral-700 flex items-center gap-3.5 transition-colors duration-200"
             >
               <div className="w-10 h-10 rounded-xl bg-[#FF5500] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#FF5500]/30">
                 <GraduationCap className="w-5 h-5 text-white" />

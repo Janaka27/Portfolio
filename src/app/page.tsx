@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
+import { GitHubActivity } from "@/components/GitHubActivity";
 import { MarqueeTicker } from "@/components/MarqueeTicker";
 import { TechStackSection } from "@/components/TechStackSection";
 import { CaseStudiesSection } from "@/components/CaseStudiesSection";
@@ -26,6 +27,7 @@ export default function Home() {
       {/* Main Content */}
       <main>
         <Hero onOpenResume={() => setResumeOpen(true)} />
+        <GitHubActivity />
         <MarqueeTicker />
         <TechStackSection />
         <CaseStudiesSection />

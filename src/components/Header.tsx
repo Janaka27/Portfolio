@@ -18,6 +18,7 @@ export function Header({ onOpenResume }: HeaderProps) {
     { name: "Overview", href: "#overview" },
     { name: "Services", href: "#services" },
     { name: "Projects", href: "#case-studies" },
+    { name: "GitHub", href: "#github" },
     { name: "Architecture", href: "#architecture" },
     { name: "Experience", href: "#experience" },
     { name: "Contact", href: "#contact" },

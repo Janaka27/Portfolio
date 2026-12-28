@@ -62,7 +62,9 @@ export function GitHubActivity() {
       const [nextProfile, nextRepos, nextEvents] = await Promise.all([profileRes.json(), reposRes.json(), eventsRes.json()]);
       setProfile(nextProfile);
       setRepos(nextRepos.filter((repo: Repo) => !repo.fork).slice(0, 6));
-      setEvents(nextEvents.slice(0, 5));
+      // Keep all returned events for commit/contribution summaries. The activity
+      // panel itself stays compact and renders only the five newest entries.
+      setEvents(nextEvents);
       setUpdatedAt(new Date());
       setError(false);
     } catch (err) {
@@ -105,7 +107,7 @@ export function GitHubActivity() {
             </div>
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
               <div className="mb-4 flex items-center justify-between"><h3 className="flex items-center gap-2 font-bold text-neutral-900 dark:text-white"><Activity className="h-4 w-4 text-[#FF5500]" />Recent public activity</h3>{updatedAt && <span className="text-[11px] text-neutral-400">Synced {timeAgo(updatedAt.toISOString())}</span>}</div>
-              {events.length ? <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">{events.map(event => <li key={event.id} className="py-3 first:pt-0 last:pb-0"><div className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{eventLabel(event)}</div><a href={`https://github.com/${event.repo.name}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-[#FF5500] hover:underline">{event.repo.name}</a><div className="mt-1 text-[11px] text-neutral-400">{timeAgo(event.created_at)}</div></li>)}</ul> : <p className="text-sm text-neutral-500">{loading ? "Loading activity…" : "No recent public activity."}</p>}
+              {events.length ? <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">{events.slice(0, 5).map(event => <li key={event.id} className="py-3 first:pt-0 last:pb-0"><div className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{eventLabel(event)}</div><a href={`https://github.com/${event.repo.name}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-[#FF5500] hover:underline">{event.repo.name}</a><div className="mt-1 text-[11px] text-neutral-400">{timeAgo(event.created_at)}</div></li>)}</ul> : <p className="text-sm text-neutral-500">{loading ? "Loading activity…" : "No recent public activity."}</p>}
             </div>
           </div>
           <div className="mt-6 grid gap-6 lg:grid-cols-[.8fr_1.2fr]">

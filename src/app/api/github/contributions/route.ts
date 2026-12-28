@@ -5,6 +5,9 @@ type GitHubContributionResponse = {
     user?: {
       contributionsCollection?: {
         restrictedContributionsCount: number;
+        totalCommitContributions: number;
+        totalIssueContributions: number;
+        totalPullRequestContributions: number;
         contributionCalendar: {
           totalContributions: number;
           colors: string[];
@@ -47,6 +50,9 @@ export async function GET(request: Request) {
     user(login: $login) {
       contributionsCollection(from: $from, to: $to) {
         restrictedContributionsCount
+        totalCommitContributions
+        totalIssueContributions
+        totalPullRequestContributions
         contributionCalendar {
           totalContributions
           colors
@@ -91,6 +97,9 @@ export async function GET(request: Request) {
     return Response.json({
       total: { [year]: calendar.totalContributions },
       restrictedContributionsCount: collection.restrictedContributionsCount,
+      totalCommitContributions: collection.totalCommitContributions,
+      totalIssueContributions: collection.totalIssueContributions,
+      totalPullRequestContributions: collection.totalPullRequestContributions,
       colors: calendar.colors,
       source: "authenticated",
       contributions: calendar.weeks.flatMap((week) => week.contributionDays)

@@ -7,10 +7,11 @@ const username = "Janaka27";
 const refreshEvery = 15 * 60 * 1000;
 const contributionYear = new Date().getFullYear();
 
-type Profile = { public_repos: number; followers: number; following: number };
+type Profile = { repositories: number; fullRepositoryCount?: boolean; followers: number; following: number };
 type Event = { id: string; type: string; created_at: string };
 type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 type ContributionResponse = {
+  profile?: Profile;
   total?: Record<string, number>;
   totalCommitContributions?: number;
   totalIssueContributions?: number;
@@ -54,7 +55,8 @@ export function GitHubActivity() {
       ]);
       if (profileResult.status === "fulfilled" && profileResult.value.ok) {
         try {
-          setProfile(await profileResult.value.json());
+          const publicProfile = await profileResult.value.json();
+          setProfile({ repositories: publicProfile.public_repos, fullRepositoryCount: false, followers: publicProfile.followers, following: publicProfile.following });
           hasData = true;
         } catch {
           // Keep the other GitHub panels available if profile JSON is invalid.
@@ -75,6 +77,7 @@ export function GitHubActivity() {
           const authenticatedData = await authenticatedRes.json();
           if (Array.isArray(authenticatedData.contributions)) {
             setContributionData({ ...authenticatedData, source: "authenticated" });
+            if (authenticatedData.profile) setProfile(authenticatedData.profile);
             hasData = true;
           }
         } else {
@@ -120,7 +123,7 @@ export function GitHubActivity() {
 
         {error && !profile ? <div className="rounded-2xl border border-neutral-200 bg-white p-6 text-sm text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">Could not load GitHub data right now. <button onClick={() => { setLoading(true); void refresh(); }} className="font-semibold text-[#FF5500]">Try again</button></div> : <>
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[["Public repositories", profile?.public_repos], ["Followers", profile?.followers], ["Following", profile?.following], ["Recent updates", events.length || null]].map(([label, value]) => <div key={label} className="flex min-h-[108px] flex-col justify-center rounded-2xl border border-neutral-200 bg-white px-4 py-4 dark:border-neutral-800 dark:bg-neutral-900"><div className="text-2xl font-black text-neutral-900 dark:text-white">{value ?? "—"}</div><div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{label}</div></div>)}
+            {[[profile?.fullRepositoryCount ? "Repositories" : "Public repositories", profile?.repositories], ["Followers", profile?.followers], ["Following", profile?.following], ["Recent updates", events.length || null]].map(([label, value]) => <div key={label} className="flex min-h-[108px] flex-col justify-center rounded-2xl border border-neutral-200 bg-white px-4 py-4 dark:border-neutral-800 dark:bg-neutral-900"><div className="text-2xl font-black text-neutral-900 dark:text-white">{value ?? "—"}</div><div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{label}</div></div>)}
           </div>
           <div className="mt-6 grid items-stretch gap-6 lg:grid-cols-[minmax(360px,1fr)_minmax(0,1.6fr)]">
             <div className="h-full rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">

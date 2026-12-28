@@ -3,6 +3,9 @@ const username = "Janaka27";
 type GitHubContributionResponse = {
   data?: {
     user?: {
+      repositories: { totalCount: number };
+      followers: { totalCount: number };
+      following: { totalCount: number };
       contributionsCollection?: {
         restrictedContributionsCount: number;
         totalCommitContributions: number;
@@ -24,6 +27,11 @@ type GitHubContributionResponse = {
     };
   };
   errors?: { message: string }[];
+};
+
+type GitHubAuthenticatedUser = {
+  public_repos?: number;
+  owned_private_repos?: number;
 };
 
 const levelByContribution: Record<string, number> = {
@@ -48,6 +56,9 @@ export async function GET(request: Request) {
 
   const query = `query ContributionCalendar($login: String!, $from: DateTime!, $to: DateTime!) {
     user(login: $login) {
+      repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 1) { totalCount }
+      followers { totalCount }
+      following { totalCount }
       contributionsCollection(from: $from, to: $to) {
         restrictedContributionsCount
         totalCommitContributions
@@ -94,7 +105,35 @@ export async function GET(request: Request) {
     }
 
     const calendar = collection.contributionCalendar;
+    let repositoryCount = result.data?.user?.repositories.totalCount ?? 0;
+    let fullRepositoryCount = false;
+    try {
+      const authenticatedUserResponse = await fetch("https://api.github.com/user", {
+        cache: "no-store",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      });
+      if (authenticatedUserResponse.ok) {
+        const authenticatedUser = await authenticatedUserResponse.json() as GitHubAuthenticatedUser;
+        if (typeof authenticatedUser.public_repos === "number" && typeof authenticatedUser.owned_private_repos === "number") {
+          repositoryCount = authenticatedUser.public_repos + authenticatedUser.owned_private_repos;
+          fullRepositoryCount = true;
+        }
+      }
+    } catch {
+      // Keep the public repository count from GraphQL if authenticated user stats fail.
+    }
+
     return Response.json({
+      profile: {
+        repositories: repositoryCount,
+        fullRepositoryCount,
+        followers: result.data?.user?.followers.totalCount ?? 0,
+        following: result.data?.user?.following.totalCount ?? 0,
+      },
       total: { [year]: calendar.totalContributions },
       restrictedContributionsCount: collection.restrictedContributionsCount,
       totalCommitContributions: collection.totalCommitContributions,

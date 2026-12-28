@@ -93,12 +93,14 @@ export async function GET(request: Request) {
       restrictedContributionsCount: collection.restrictedContributionsCount,
       colors: calendar.colors,
       source: "authenticated",
-      contributions: calendar.weeks.flatMap((week) => week.contributionDays.map((day) => ({
+      contributions: calendar.weeks.flatMap((week) => week.contributionDays)
+        .filter((day) => day.date.startsWith(`${year}-`))
+        .map((day) => ({
         date: day.date,
         count: day.contributionCount,
         level: levelByContribution[day.contributionLevel] ?? 0,
         color: day.color,
-      }))),
+      })),
     });
   } catch {
     return Response.json({ error: "GitHub contribution request failed" }, { status: 502 });

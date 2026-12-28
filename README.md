@@ -1,5 +1,15 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## GitHub contribution chart
+
+The chart uses the public contribution feed by default. To include the restricted contributions shown in your signed-in GitHub calendar, create a GitHub token with the `read:user` scope and add it to the untracked `.env.local` file:
+
+```env
+GITHUB_TOKEN=your_github_token
+```
+
+Add the same secret as `GITHUB_TOKEN` in your hosting provider's environment settings. Keep the token private and do not commit it. GitHub returns restricted contribution counts only when the account has enabled sharing private contribution counts in its contribution settings.
+
 ## Getting Started
 
 First, run the development server:

@@ -9,8 +9,8 @@ const contributionYear = new Date().getFullYear();
 
 type Profile = { public_repos: number; followers: number; following: number };
 type Event = { id: string; type: string; repo: { name: string }; created_at: string; payload: { action?: string; commits?: { sha: string; message: string }[]; ref?: string } };
-type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4; color?: string };
-type ContributionResponse = { total?: Record<string, number>; contributions?: ContributionDay[]; colors?: string[]; source?: "authenticated" | "public" };
+type ContributionDay = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+type ContributionResponse = { total?: Record<string, number>; contributions?: ContributionDay[]; restrictedContributionsCount?: number; source?: "authenticated" | "public" };
 
 export function GitHubActivity() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -46,8 +46,7 @@ export function GitHubActivity() {
       if (!profileRes.ok || !eventsRes.ok) throw new Error("GitHub data unavailable");
       const [nextProfile, nextEvents] = await Promise.all([profileRes.json(), eventsRes.json()]);
       setProfile(nextProfile);
-      // Keep all returned events for commit/contribution summaries. The activity
-      // panel itself stays compact and renders only the five newest entries.
+      // Keep all returned events for the public contribution summary.
       setEvents(nextEvents);
       try {
         const authenticatedRes = await fetch(`/api/github/contributions?year=${contributionYear}`, { signal });
@@ -110,19 +109,20 @@ export function GitHubActivity() {
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold text-neutral-900 dark:text-white">Contribution calendar</h3><a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#FF5500]">View GitHub profile ↗</a></div>
               {contributionData?.contributions?.length ? <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-[#0d1117]">
-                <div className="mb-3 flex min-w-max items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400"><span>{contributionData.total?.[String(contributionYear)] ?? contributionDays.reduce((sum, day) => sum + day.count, 0)} contributions in {contributionYear}</span><span>{contributionData.source === "authenticated" ? "Public and private contributions" : "Public contributions · data refreshes about hourly"}</span></div>
+                <div className="mb-3 flex min-w-max items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400"><span>{contributionData.total?.[String(contributionYear)] ?? contributionDays.reduce((sum, day) => sum + day.count, 0)} contributions in {contributionYear}</span><span>{contributionData.source === "authenticated" ? contributionData.restrictedContributionsCount ? `${contributionData.restrictedContributionsCount} restricted contributions included` : "No restricted contributions returned" : "Public contributions · data refreshes about hourly"}</span></div>
                 <div className="flex min-w-max gap-2.5">
                   <div className="grid grid-rows-7 gap-1 pt-0.5 text-[9px] leading-[10px] text-neutral-400"><span />Mon<span />Wed<span />Fri<span /></div>
                   <div>
                     <div className="relative mb-1 h-3 text-[9px] text-neutral-400" style={{ width: `${contributionWeeks * 14 - 4}px` }}>{monthLabels.map((month) => <span key={`${month.label}-${month.week}`} className="absolute" style={{ left: `${month.week * 14}px` }}>{month.label}</span>)}</div>
                     <div className="grid grid-flow-col grid-rows-7 auto-cols-[10px] gap-1" role="img" aria-label={`${username}'s GitHub contributions over the past year`}>
                       {Array.from({ length: contributionStartOffset }, (_, index) => <span key={`empty-${index}`} aria-hidden="true" />)}
-                      {contributionDays.map((day) => <span key={day.date} title={`${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`} aria-label={`${day.count} contributions on ${day.date}`} style={day.color ? { backgroundColor: day.color } : undefined} className={`h-[10px] w-[10px] rounded-[2px] ${["bg-[#ebedf0] dark:bg-[#161b22]", "bg-[#9be9a8] dark:bg-[#0e4429]", "bg-[#40c463] dark:bg-[#006d32]", "bg-[#30a14e] dark:bg-[#26a641]", "bg-[#216e39] dark:bg-[#39d353]"][day.level]}`} />)}
+                      {contributionDays.map((day) => <span key={day.date} title={`${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`} aria-label={`${day.count} contributions on ${day.date}`} className={`h-[10px] w-[10px] rounded-[2px] ${["bg-[#ebedf0] dark:bg-[#161b22]", "bg-[#9be9a8] dark:bg-[#0e4429]", "bg-[#40c463] dark:bg-[#006d32]", "bg-[#30a14e] dark:bg-[#26a641]", "bg-[#216e39] dark:bg-[#39d353]"][day.level]}`} />)}
                     </div>
                   </div>
                 </div>
-                <div className="mt-3 flex min-w-max items-center justify-end gap-1.5 text-[10px] text-neutral-400"><span>Less</span>{(contributionData.colors ?? ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"]).map((color) => <span key={color} style={{ backgroundColor: color }} className="h-[10px] w-[10px] rounded-[2px]" />)}<span>More</span></div>
+                <div className="mt-3 flex min-w-max items-center justify-end gap-1.5 text-[10px] text-neutral-400"><span>Less</span>{["bg-[#ebedf0] dark:bg-[#161b22]", "bg-[#9be9a8] dark:bg-[#0e4429]", "bg-[#40c463] dark:bg-[#006d32]", "bg-[#30a14e] dark:bg-[#26a641]", "bg-[#216e39] dark:bg-[#39d353]"].map((color) => <span key={color} className={`h-[10px] w-[10px] rounded-[2px] ${color}`} />)}<span>More</span></div>
               </div> : <div className="flex min-h-28 items-center justify-center rounded-xl border border-dashed border-neutral-300 text-sm text-neutral-500 dark:border-neutral-700">{loading ? "Loading contribution chart…" : <>Chart unavailable. <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className="ml-1 font-semibold text-[#FF5500]">View on GitHub ↗</a></>}</div>}
+              {contributionData?.source === "authenticated" && !contributionData.restrictedContributionsCount && <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">Private contributions are not being shared. Enable them under GitHub profile → Contribution settings → Private contributions.</p>}
             </div>
           </div>
         </>}
